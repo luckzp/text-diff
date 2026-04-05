@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Diff - 文本对比工具</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github.min.css" id="hljs-light">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" id="hljs-dark" disabled>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-left">
+      <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18"/>
+        <path d="M5 6l7-3 7 3"/>
+        <path d="M5 18l7 3 7-3"/>
+        <path d="M5 6v12"/>
+        <path d="M19 6v12"/>
+      </svg>
+      <h1>Text Diff</h1>
+    </div>
+    <div class="header-right">
+      <button id="themeToggle" class="btn-icon" title="切换主题" aria-label="切换主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Input Section -->
+    <section class="input-section">
+      <div class="input-panel" id="leftPanel">
+        <div class="panel-header">
+          <span class="panel-title">原始文本</span>
+          <div class="panel-actions">
+            <select id="langLeft" class="lang-select" title="语言选择">
+              <option value="auto">自动检测</option>
+            </select>
+            <label class="btn-upload" title="上传文件">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              上传
+              <input type="file" id="fileLeft" class="file-input" accept=".txt,.js,.ts,.py,.java,.c,.cpp,.h,.css,.html,.xml,.json,.md,.go,.rs,.rb,.php,.sql,.sh,.yml,.yaml,.toml,.ini,.cfg,.log,.csv">
+            </label>
+            <button class="btn-clear" id="clearLeft" title="清空">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              清空
+            </button>
+          </div>
+        </div>
+        <div class="textarea-wrapper" id="dropLeft">
+          <textarea id="textLeft" placeholder="在此粘贴原始文本，或拖拽文件到此处..." spellcheck="false"></textarea>
+          <div class="drop-overlay">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>释放文件以上传</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-panel" id="rightPanel">
+        <div class="panel-header">
+          <span class="panel-title">修改后文本</span>
+          <div class="panel-actions">
+            <select id="langRight" class="lang-select" title="语言选择">
+              <option value="auto">自动检测</option>
+            </select>
+            <label class="btn-upload" title="上传文件">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              上传
+              <input type="file" id="fileRight" class="file-input" accept=".txt,.js,.ts,.py,.java,.c,.cpp,.h,.css,.html,.xml,.json,.md,.go,.rs,.rb,.php,.sql,.sh,.yml,.yaml,.toml,.ini,.cfg,.log,.csv">
+            </label>
+            <button class="btn-clear" id="clearRight" title="清空">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              清空
+            </button>
+          </div>
+        </div>
+        <div class="textarea-wrapper" id="dropRight">
+          <textarea id="textRight" placeholder="在此粘贴修改后文本，或拖拽文件到此处..." spellcheck="false"></textarea>
+          <div class="drop-overlay">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>释放文件以上传</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="toolbar">
+      <div id="stats" class="stats hidden">
+        <span class="stat stat-added" id="statAdded" title="新增行数">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>0</span>
+        </span>
+        <span class="stat stat-removed" id="statRemoved" title="删除行数">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>0</span>
+        </span>
+        <span class="stat stat-modified" id="statModified" title="修改行数">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          <span>0</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Output Section -->
+    <section id="outputSection" class="output-section hidden">
+      <div class="diff-container">
+        <div class="diff-panel" id="diffLeft">
+          <div class="diff-header">原始文本</div>
+          <div class="diff-content" id="diffContentLeft"></div>
+        </div>
+        <div class="diff-gutter" id="diffGutter"></div>
+        <div class="diff-panel" id="diffRight">
+          <div class="diff-header">修改后文本</div>
+          <div class="diff-content" id="diffContentRight"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty state for output -->
+    <section id="emptyState" class="empty-state">
+      <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      <p>在上方输入两段文本，然后点击"开始对比"查看差异</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Text Diff &mdash; 在线文本对比工具 &middot; 所有处理均在浏览器本地完成</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
